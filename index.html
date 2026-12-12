@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Check A: Feelings and looks</title>
+<meta name="description" content="A listening word quiz for young English learners. The child hears a simple English definition and picks the matching adjective from four choices, in short sets with spoken questions and example sentences. Covers feeling and describing words for the Eiken Grade 3 level, with a list of words still to learn. Similar to a vocabulary check or flashcard test.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b3cc4">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1d1830);--ink:light-dark(#2a2140,#f4efff);--card:light-dark(#ffffff,#2a2342);--sun:#ffb627;--main:light-dark(#5b3cc4,#a996ff);--ok:#1f9d55;--ng:#e2453c;--line:light-dark(#eadfcb,#3d355a);--soft:light-dark(#f1eaff,#352c55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--main);color:#fff}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:22px}
+header h1{font-size:clamp(28px,6vw,44px)}
+header p{margin:4px 0 0;opacity:.9}
+.badge{background:var(--sun);color:#2a2140;border-radius:999px;padding:6px 14px;font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.bar label{font-weight:700;font-size:15px}
+select,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:16px}
+.btn.main{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#2a2140;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.set{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;min-height:88px;display:flex;flex-direction:column;gap:4px}
+.set b{font-family:Fredoka,sans-serif;font-size:20px}
+.set small{opacity:.75;font-size:13px}
+.set.done{border-color:var(--ok)}
+.set .sc{font-weight:700}
+h2{font-size:24px;margin:22px 0 10px}
+</style>
+<header><div class="wrap">
+<div><h1>Word Check A</h1><p>Feelings and looks · 411 questions in 28 sets</p></div>
+<span class="badge" id="totalBadge">0 / 411 checked</span>
+</div></header>
+
+<main class="wrap">
+<section id="home">
+<div class="bar">
+<label for="voice">Voice</label><select id="voice"></select>
+<label for="speed">Speed</label><select id="speed"><option value="0.75">Slow</option><option value="0.9" selected>Normal</option><option value="1.05">Fast</option></select>
+<label><input type="checkbox" id="readCh" checked> Read the choices</label>
+</div>
+<h2>Choose a set</h2>
+<div class="grid" id="sets"></div>
+<h2>Words to learn</h2>
+<p id="learnNote">Finish a set to see the words to learn here.</p>
+<div class="bar"><button class="btn sun" id="learnBtn">Practice these words</button></div>
+<div id="learnList" class="chips"></div>
+
+<h2>単語マスターリストへの反映(保護者の方へ)</h2>
+<p style="font-size:15px;margin-bottom:4px">「結果を送る」を押すとLINEなどで結果を送れます(送れないときはコピーされます)。届いた文章をClaudeのチャットに貼り付けて「反映して」と送ると、マスターリストの「知っている?」欄に ○ / × が入ります。</p>
+<div class="bar"><button class="btn main" id="sendBtn">結果を送る</button><button class="btn" id="copyBtn">コピーだけする</button><span id="copied" style="font-size:15px"></span></div>
+
+<h2>リセット</h2>
+<div class="bar"><button class="btn" id="resetBtn" style="border-color:var(--ng);color:var(--ng);font-weight:700">結果をすべてリセット</button></div>
+<div id="resetBox" class="hide" style="background:var(--card);border:2px solid var(--ng);border-radius:16px;padding:16px">
+<p style="margin-top:0"><b>すべてのセットの点数と「Words to learn」を消します。</b>元には戻せません。</p>
+<p style="font-size:15px">マスターリストの ○ / × も消したいときは、Claudeのチャットで「Aグループの知っている?欄を空にして」と送ってください。</p>
+<div class="bar"><button class="btn" id="resetNo">やめる</button><button class="btn" id="resetYes" style="background:var(--ng);border-color:var(--ng);color:#fff;font-weight:700">リセットする</button></div>
+</div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap}
+.prog{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;flex:1 1 160px}
+.prog i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.q{background:var(--card);border-radius:22px;border:2px solid var(--line);padding:clamp(18px,4vw,30px)}
+.def{font-size:clamp(22px,4.6vw,30px);font-family:Fredoka,sans-serif;font-weight:500;margin:6px 0 18px}
+.def.blur{filter:blur(9px);user-select:none}
+.hear{background:var(--sun);border:0;border-radius:50%;width:56px;height:56px;font-size:26px;flex:none}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.ch{grid-template-columns:minmax(0,1fr)}}
+.ch button{min-height:64px;border-radius:16px;border:3px solid var(--line);background:var(--soft);font:600 clamp(20px,4vw,26px) Fredoka,sans-serif;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left}
+.ch button span{background:var(--main);color:#fff;border-radius:10px;min-width:36px;height:36px;display:grid;place-items:center;font-size:18px;flex:none}
+.ch button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.ch button.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 16%,var(--card))}
+.fb{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.fb h3{font-size:24px}
+.fb .ex{font-size:19px;margin:8px 0 0}
+.fb .ex b{color:var(--main)}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.tag{font-size:13px;background:var(--sun);color:#2a2140;border-radius:8px;padding:2px 8px;font-weight:700}
+</style>
+<section id="quiz" class="hide">
+<div class="top"><button class="btn" id="quit">← Sets</button><b class="f" id="qNum"></b><div class="prog"><i id="progBar"></i></div></div>
+<div class="q">
+<div style="display:flex;gap:14px;align-items:flex-start">
+<button class="hear" id="hear" aria-label="Listen again">🔊</button>
+<div style="flex:1"><span class="tag hide" id="moreTag">another meaning</span><p class="def" id="def"></p></div>
+</div>
+<div class="ch" id="choices"></div>
+<div class="fb hide" id="fb"><h3 id="fbTitle"></h3><p class="ex" id="ex"></p></div>
+<div class="row"><label style="align-self:center;font-size:15px"><input type="checkbox" id="hideText"> Listen only</label><button class="btn main hide" id="next">Next →</button></div>
+</div>
+</section>
+
+<style>
+.res{background:var(--card);border-radius:22px;border:2px solid var(--line);padding:24px;text-align:center}
+.big{font-size:clamp(48px,12vw,84px);font-family:Fredoka,sans-serif;color:var(--main);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{background:var(--card);border:2px solid var(--ng);border-radius:999px;padding:4px 12px;font-weight:700}
+.miss{text-align:left;margin:16px 0 0;padding:0;list-style:none}
+.miss li{padding:10px 0;border-top:1px solid var(--line)}
+.miss b{font-family:Fredoka,sans-serif;font-size:20px;color:var(--ng)}
+</style>
+<section id="result" class="hide">
+<div class="res">
+<h2 id="rTitle" style="margin-top:0"></h2>
+<div class="big" id="rScore"></div>
+<p id="rMsg"></p>
+<ul class="miss" id="rMiss"></ul>
+<div class="bar" style="justify-content:center"><button class="btn sun" id="retry">Try the missed words again</button><button class="btn main" id="home2">Back to sets</button><button class="btn" id="rReset">このセットの結果を消す</button></div>
+</div>
+</section>
+</main>
+
+<script type="text/plain" id="data">afraid|feeling scared of something|My little brother is afraid of big dogs.|lazy,full,famous
+all right|not hurt; safe and well|"Are you all right?" "Yes, I'm not hurt."|wrong,dirty,broken
+angry|feeling very upset because someone did something bad|Mom was angry because I broke the window.|sleepy,rich,cute
+awake|not sleeping|I was awake all night because of the storm.|asleep,hungry,quiet
+bad|not good|Eating too much candy is bad for your teeth.|kind,new,soft
+beautiful|very nice to look at|The flowers in the garden are beautiful.|noisy,hungry,empty
+best|better than all the others|Ken is the best swimmer in our class.|worst,last,slow
+better|more good than another one|This cake is better than that one.|worse,worst,cheap
+big|large in size|An elephant is a very big animal.|thin,short,young
+black|the color of the night sky|My cat has black fur.|white,yellow,pink
+blank|with nothing written on it|Please write your name on the blank line.|full,busy,famous
+blue|the color of the sky on a sunny day|She is wearing a blue dress.|red,brown,green
+boring|not interesting at all, like a long, slow movie|The movie was so boring that I fell asleep.|bored,exciting,funny
+bright|full of light; shining|The sun is very bright today.|dark,quiet,wet
+broken|not working because it is damaged|My bike is broken, so I walk to school.|new,clean,sweet
+brown|the color of chocolate|The bear has brown fur.|blue,pink,white
+busy|having a lot of things to do|Dad is busy with work today.|free,lazy,empty
+careful|thinking about what you do so you don't get hurt or make mistakes|Be careful when you cross the street.|lazy,rude,crazy
+clean|not dirty|Wash your hands to keep them clean.|dirty,broken,hungry
+clever|good at learning and thinking|The clever fox found a way out.|lazy,silly,weak
+close|near; not far away|My house is close to the school.|busy,high,heavy
+closed|not open|The shop is closed on Sundays.|open,free,full
+cloudy|with many clouds in the sky|It is cloudy, so we can't see the sun.|sunny,hot,dry
+cold|having a low temperature; not warm|Put on your coat. It's cold outside.|hot,sweet,quiet
+cool|a little cold in a nice way|It's cool in the evening in autumn.|hot,heavy,loud
+correct|with no mistakes|All your answers are correct!|wrong,false,lazy
+cute|small and pretty, so you want to hug it|The baby panda is so cute.|ugly,angry,heavy
+dark|with little or no light|It gets dark at five o'clock in winter.|bright,hot,early
+dear|loved very much (we also use it to start a letter)|Dear Mom, thank you for the lunch.|rude,lazy,angry
+delicious|tasting very good|This pizza is delicious!|terrible,noisy,lazy
+different|not the same|My sister and I like different colors.|same,quiet,sweet
+difficult|not easy; hard to do|This math test is very difficult.|easy,short,cheap
+dirty|not clean|Your shoes are dirty. Take them off!|clean,new,kind
+dry|with no water; not wet|The towel is dry now.|wet,heavy,loud
+due|expected to happen or be given on a certain day|My homework is due on Friday.|late,free,full
+easy|not difficult|The first question was easy.|difficult,heavy,dark
+elementary|for young children; the first level of school|My sister goes to elementary school.|senior,foreign,final
+everyday|used or done every day; normal|Cooking is a part of everyday life.|special,famous,strange
+excellent|very, very good|You did an excellent job!|terrible,awful,lazy
+excited|feeling very happy because something fun will happen soon|I'm so excited about the trip tomorrow!|exciting,bored,tired
+exciting|making you feel very happy and full of energy|The soccer game was very exciting.|excited,boring,sleepy
+expensive|costing a lot of money|This watch is too expensive. I can't buy it.|cheap,free,inexpensive
+fair|treating everyone in the same, right way|It's not fair! He got two cookies and I got only one.|unfair,rude,lazy
+false|not true|Is this sentence true or false?|true,correct,full
+famous|known by many people|She is a famous singer in Japan.|unknown,shy,quiet
+fast|moving at a high speed|Cheetahs are very fast animals.|slow,heavy,lazy
+fat|having a big, round body|The fat cat sleeps all day.|thin,slim,tall
+favorite|liked by you more than all the others|Pizza is my favorite food.|worst,strange,boring
+fine|healthy and well|"How are you?" "I'm fine, thank you."|sick,sad,hungry
+first|coming before all the others; number one|January is the first month of the year.|last,second,third
+foggy|with thick, white air that is hard to see through|It was foggy, so the driver went slowly.|sunny,dry,clear
+following|coming next|Please answer the following questions.|last,ancient,empty
+foreign|from another country|She can speak three foreign languages.|local,national,native
+free|able to do what you want|Birds are free to fly anywhere.|busy,sick,broken
+front|at the part that faces forward|We sat in the front row.|back,middle,left
+full|with no more space inside|The bus was full, so we waited for the next one.|empty,open,clean
+fun|making you have a good time|The party was a lot of fun.|boring,sad,difficult
+funny|making you laugh|The clown was so funny.|sad,angry,quiet
+glad|happy and pleased about something|I'm glad you came to my party.|sad,angry,lonely
+gold|having the shiny yellow color of a first-place medal|She won a gold medal.|silver,purple,gray
+good|nice; of high quality|This is a good book. You should read it.|bad,broken,boring
+gray|the color between black and white|The sky is gray before it rains.|green,yellow,pink
+great|very good; wonderful|We had a great time at the zoo.|terrible,awful,boring
+green|the color of grass and leaves|Frogs are often green.|red,purple,white
+handsome|good-looking (usually for a man or a boy)|The prince was tall and handsome.|ugly,rude,old
+happy|feeling good and smiling|The children were happy to see the snow.|sad,angry,lonely
+hard|not soft; difficult to bend or break|This bread is too hard to eat.|soft,warm,fresh
+healthy|strong and not sick|Eating vegetables keeps you healthy.|sick,ill,weak
+heavy|weighing a lot; not light|This box is too heavy for me to carry.|light,empty,thin
+high|far above the ground|Mt. Fuji is a high mountain.|low,short,small
+hot|having a high temperature; very warm|Don't touch the pan. It's hot!|cold,cool,wet
+hungry|wanting to eat|I'm hungry. What's for lunch?|thirsty,full,sleepy
+ideal|the best possible; just right|Sunday is an ideal day for a picnic.|terrible,awful,unusual
+important|mattering a lot|Sleep is important for your health.|unimportant,unnecessary,silly
+interested|wanting to know more about something|I'm interested in space and planets.|interesting,bored,tired
+interesting|making you want to know more|This book about dinosaurs is very interesting.|interested,boring,lazy
+key|most important; main|Water is a key part of our lives.|lazy,cheap,silly
+large|very big in size|A whale is a very large animal.|small,little,thin
+late|coming after the right time|I was late for school this morning.|early,ready,quiet
+lazy|not wanting to work or do anything|My lazy cat sleeps all day.|busy,brave,careful
+left|on the side where your heart is|Raise your left hand.|right,back,middle
+light|not heavy|This bag is light. I can carry it with one hand.|heavy,full,thick
+little|small|The little bird sat on my hand.|big,large,tall
+living|alive; not dead|Plants are living things.|dead,broken,empty
+lonely|sad because you are alone|She felt lonely after her friend moved away.|happy,lucky,angry
+long|going far from one end to the other; not short|Giraffes have long necks.|short,small,low
+lovely|very nice and beautiful|What a lovely garden!|ugly,terrible,awful
+lucky|having good things happen by chance|I was lucky to find my lost key.|sad,lazy,shy
+merry|happy (we often say it at Christmas)|Merry Christmas!|sad,angry,lonely
+middle|in the center|I sat in the middle seat.|front,left,last
+new|just made or bought; not old|I got a new bike for my birthday.|old,used,broken
+nice|pleasant; good; kind|It's nice to meet you.|rude,terrible,boring
+off|not turned on (a light, a TV, a machine)|The TV is off. Nobody is watching it.|open,full,ready
+OK|good enough; not bad|"Is this pen OK?" "Yes, it's OK."|wrong,broken,dirty
+old|having lived or been used for a long time|My grandfather is old, but he is very strong.|new,young,modern
+only|being the one and no other|He is the only boy in the club.|first,best,last
+open|not closed|The door is open. Please close it.|closed,full,broken
+orange|the color of carrots|The leaves turn orange in autumn.|blue,green,purple
+own|belonging to you and no one else|I want my own room.|same,whole,foreign
+personal|for one person only; private|This is my personal diary. Please don't read it.|social,national,international
+pink|a light red color, like cherry blossoms|Cherry blossoms are pink.|blue,black,green
+poor|having very little money|The poor family could not buy food.|rich,expensive,famous
+pretty|nice to look at (often for girls or flowers)|What a pretty dress!|ugly,awful,dirty
+quiet|making little or no sound|Please be quiet in the library.|loud,noisy,busy
+rainy|with a lot of rain|We stay inside on rainy days.|sunny,dry,hot
+ready|prepared to do something|Dinner is ready!|late,busy,closed
+real|true; not fake or pretend|Is that a real diamond?|artificial,magic,funny
+red|the color of blood or tomatoes|Strawberries are red.|blue,white,green
+rich|having a lot of money|The rich man lives in a big house.|poor,cheap,free
+right|correct; true|Your answer is right!|wrong,false,lazy
+rude|not polite|It's rude to talk with food in your mouth.|polite,kind,gentle
+sad|unhappy; feeling like crying|I was sad when my goldfish died.|happy,glad,excited
+same|not different; exactly alike|We are in the same class.|different,opposite,separate
+second|coming after the first|February is the second month of the year.|first,third,last
+short|not long|I had my hair cut short.|long,tall,high
+shy|nervous about talking to people you don't know|The shy girl hid behind her mother.|brave,rude,noisy
+sick|not well; having an illness|I stayed home because I was sick.|healthy,fine,strong
+slow|not fast|The turtle is very slow.|fast,quick,busy
+small|not big|A mouse is small.|big,large,tall
+smart|good at thinking and learning quickly|Dolphins are very smart animals.|lazy,silly,shy
+snowy|with a lot of snow|It is snowy in Hokkaido in winter.|sunny,dry,hot
+social|about people living, meeting, or doing things together|Humans are social animals.|personal,private,lazy
+sorry|feeling bad about something you did|I'm sorry I'm late.|glad,proud,happy
+special|different from usual and more important|Today is a special day. It's my birthday!|usual,normal,everyday
+still|not moving|Please sit still while I take your picture.|busy,noisy,lively
+strange|unusual; hard to understand|I heard a strange noise last night.|usual,normal,common
+strict|making people follow the rules|Our teacher is strict about homework.|gentle,lazy,funny
+strong|having a lot of power|He is strong enough to lift the heavy box.|weak,tired,slim
+successful|doing well and getting what you wanted|She is a successful doctor.|lazy,poor,shy
+sunny|bright with the sun shining|It's sunny, so let's go to the beach.|cloudy,rainy,snowy
+super|very good; great|You did a super job!|terrible,awful,lazy
+sure|knowing that something is true|Are you sure the store is open?|uncertain,afraid,sorry
+sweet|tasting like sugar|This cake is too sweet.|hot,raw,dry
+tall|higher than most people or things|My father is very tall.|short,small,little
+terrible|very bad|The weather was terrible. It rained all day.|wonderful,great,excellent
+thick|wide from one side to the other side, like a big book|This dictionary is very thick.|thin,light,soft
+thin|not thick; not fat|The paper is very thin.|fat,thick,heavy
+tight|fitting too closely; not loose|These shoes are too tight.|loose,soft,wide
+tired|needing rest or sleep|I'm tired after the long walk.|awake,healthy,excited
+true|correct; real; not false|Is it true that you can speak French?|false,wrong,strange
+ugly|not nice to look at|The ugly duckling became a beautiful swan.|beautiful,pretty,lovely
+warm|a little hot in a nice way|It's warm today. We don't need coats.|cold,cool,wet
+well|healthy; not sick|I hope you get well soon.|sick,ill,tired
+white|the color of snow|Snow is white.|black,brown,green
+wonderful|very, very good|We had a wonderful time at the beach.|terrible,awful,boring
+wrong|not correct|Sorry, I called the wrong number.|right,correct,true
+yellow|the color of bananas and lemons|Bananas are yellow.|blue,purple,black
+young|not old; having lived a short time|My aunt is young. She is twenty years old.|old,elderly,ancient
+acceptable|good enough to say yes to|Your plan is acceptable. Let's do it.|rude,awful,unfair
+additional|added; more than before|You need to pay an additional 100 yen.|single,final,whole
+adult|grown up; not a child|An adult ticket costs 1,000 yen.|junior,teenage,young
+advanced|at a high level; not for beginners|This is an advanced English class.|basic,elementary,easy
+aged|being a certain number of years old|This class is for children aged 6 to 10.|young,adult,elderly
+alive|living; not dead|The fish is still alive!|dead,asleep,broken
+alone|with no one else; by yourself|She lives alone in a small house.|lonely,crowded,busy
+amused|finding something funny|The children were amused by the clown.|bored,angry,upset
+ancient|very, very old; from a long time ago|We visited an ancient temple in Kyoto.|modern,new,recent
+annoying|making you a little angry|The noise from the street is annoying.|pleasant,quiet,peaceful
+anxious|worried and nervous about something|I'm anxious about the test tomorrow.|relaxed,proud,glad
+appropriate|right for the time or the place|Jeans are not appropriate for a wedding.|rude,crazy,silly
+artificial|made by people, not by nature|These flowers are artificial. They are made of plastic.|natural,real,wild
+asleep|sleeping|The baby is asleep. Please be quiet.|awake,sleepy,tired
+assistant|helping a person who has a higher job|She is an assistant teacher at my school.|principal,retired,royal
+attractive|nice to look at; making you interested|The new park is an attractive place for families.|ugly,awful,boring
+audio|about sound or listening|We used an audio guide at the museum.|electric,plastic,wooden
+automatic|working by itself, without a person|The door is automatic. It opens when you come near.|plastic,wooden,heavy
+average|normal; not very high and not very low|He is of average height.|enormous,extra,major
+awful|very bad|This soup tastes awful!|delicious,wonderful,lovely
+back|in the part that is behind; not in front|Please use the back door.|front,middle,inner
+basic|simple; the first things you need to know|Let's learn some basic English words.|advanced,difficult,major
+blonde|having light yellow hair|The blonde girl is my cousin.|tall,shy,young
+boiled|cooked in very hot water|I eat a boiled egg every morning.|fried,grilled,raw
+bored|feeling tired and unhappy because nothing is interesting|I'm bored. There's nothing to do.|boring,excited,interested
+brave|not afraid to do something difficult or dangerous|The brave firefighter saved the cat.|afraid,frightened,shy
+brilliant|very smart; wonderful|What a brilliant idea!|silly,terrible,boring
+certain|knowing that something is true|I'm certain he will come.|uncertain,afraid,sorry
+cheap|costing little money|This T-shirt was cheap. It was only 500 yen.|expensive,free,rich
+chemical|made by mixing things in science; not natural|Some farmers don't use chemical sprays.|natural,fresh,wild
+classic|very good and loved for a long time|"Snow White" is a classic story.|modern,recent,latest
+clear|easy to see through|The water in the lake is very clear.|dirty,dark,thick
+colorful|having many bright colors|The garden is full of colorful flowers.|dark,gray,empty
+comfortable|making you feel relaxed and nice|This sofa is very comfortable.|uncomfortable,tight,hard
+comic|funny; making people laugh|He did a comic dance at the party.|sad,angry,terrible
+common|happening often; usual|"Sato" is a common name in Japan.|unusual,strange,special
+complete|having all its parts; finished|The puzzle is complete!|broken,empty,missing
+confident|feeling sure that you can do something well|She is confident about the test.|shy,nervous,uncertain
+confused|not able to understand; mixed up|I was confused by the long question.|confident,relaxed,proud
+convenient|easy and helpful to use; close by|The store is convenient because it is near my house.|dangerous,awful,uncomfortable
+crazy|very strange or silly; not sensible|It's crazy to swim in the sea in winter!|wise,smart,normal
+cream|a very light yellow-white color, like milk|She wore a cream sweater.|black,purple,red
+creative|good at making new things and ideas|Artists are very creative.|lazy,boring,silly
+crowded|full of people|The train was very crowded.|empty,quiet,lonely
+daily|happening every day|Walking is my daily exercise.|weekly,final,single
+dangerous|not safe; it may hurt you|It's dangerous to play near the river.|safe,helpful,healthy
+dead|not living anymore|The plant is dead because I forgot to water it.|alive,living,fresh
+developed|having many modern buildings, factories, and services|Japan is a developed country.|ancient,poor,wild
+direct|going straight, without stopping|We took a direct flight to Hawaii.|long,slow,cheap
+disappointed|sad because something was not as good as you hoped|I was disappointed when the trip was canceled.|disappointing,excited,proud
+disappointing|making you feel sad because it was not as good as you hoped|The ending of the movie was disappointing.|disappointed,exciting,interesting
+dishonest|not telling the truth|It's dishonest to copy someone's homework.|honest,fair,kind
+dizzy|feeling like everything is turning around you|I feel dizzy after spinning around.|hungry,thirsty,sleepy
+double|two times as much; for two|A double bed is big enough for two people.|single,whole,extra
+dressed|wearing clothes|Get dressed! We're going to be late.|tired,wet,lost
+early|before the usual or expected time|I got up early to see the sunrise.|late,slow,lazy
+east|on the side where the sun comes up|We live on the east side of the city.|west,north,south
+educational|helping you learn|This TV show is educational.|boring,silly,funny
+elderly|old (a polite word for people)|Please give your seat to elderly people.|young,teenage,junior
+electric|working with electricity|We have an electric car.|wooden,plastic,raw
+embarrassing|making you feel shy and silly in front of others|It was embarrassing to fall down on the stage.|exciting,interesting,amazing
+empty|with nothing inside|The box is empty.|full,heavy,crowded
+endangered|(animals and plants) almost all gone; they may disappear from the world|Pandas are an endangered animal.|dangerous,cute,fat
+energetic|full of energy; very active|Puppies are very energetic.|lazy,tired,sleepy
+enormous|very, very big|An enormous whale swam by our boat.|small,little,thin
+extra|more than usual|I need an extra pencil.|broken,single,whole
+familiar|known to you; seen or heard before|Her face looks familiar.|strange,unknown,foreign
+fancy|expensive and special, with a lot of decoration|We had dinner at a fancy restaurant.|cheap,simple,local
+fantastic|wonderful; very good|The fireworks were fantastic!|terrible,awful,boring
+fascinating|very, very interesting|Space is a fascinating subject.|boring,annoying,disappointing
+female|being a girl or a woman|A female lion is called a lioness.|young,adult,wild
+final|last; at the end|This is the final question.|first,second,following
+fit|healthy and strong because you exercise|My grandpa swims every day to stay fit.|lazy,sick,tired
+frank|saying what you really think, honestly|He is a frank person. He always tells you what he thinks.|shy,quiet,dishonest
+fresh|new and not old (about food)|These vegetables are fresh from the farm.|fried,boiled,old
+fried|cooked in hot oil|I like fried chicken.|boiled,raw,grilled
+frightened|feeling scared|The frightened kitten hid under the bed.|frightening,brave,proud
+frightening|making you feel scared|The thunder was frightening.|frightened,funny,exciting
+further|more; added|For further information, please call this number.|final,single,first
+gentle|kind, soft, and calm|Be gentle with the baby rabbit.|rude,strict,noisy
+golden|having the shiny yellow color of gold|The rice fields turned golden in autumn.|silver,purple,dark
+good-looking|nice to look at|The actor is very good-looking.|ugly,awful,old
+grateful|feeling thankful|I'm grateful for your help.|greedy,rude,angry
+greedy|wanting much more than you need|The greedy dog took all the bones.|kind,grateful,polite
+grilled|cooked over a fire|We ate grilled fish for dinner.|boiled,raw,fried
+half-price|costing half of the usual price|Children's tickets are half-price.|expensive,free,extra
+harmful|causing damage or hurting|Smoking is harmful to your health.|helpful,healthy,safe
+helpful|useful; giving help|Thank you. You were very helpful.|harmful,rude,lazy
+human|about people|The human body has 206 bones.|wild,plastic,artificial
+ill|sick; not well|She was ill, so she went to the doctor.|healthy,fit,strong
+illegal|against the law; not allowed|It's illegal to drive without a license.|normal,popular,polite
+impatient|not able to wait calmly|Don't be impatient. Your turn will come.|polite,gentle,relaxed
+impossible|not able to happen or be done|It's impossible to fly like a bird.|possible,easy,simple
+indoor|inside a building|Our school has an indoor pool.|underwater,wild,remote
+inexpensive|not expensive|We found an inexpensive hotel.|expensive,fancy,royal
+inner|inside; close to the center|Put your wallet in the inner pocket.|front,back,left
+instant|ready very quickly|I had instant noodles for lunch.|raw,boiled,fresh
+intelligent|able to think and learn well|Crows are very intelligent birds.|silly,lazy,crazy
+international|between or about many countries|The Olympics is an international event.|local,national,native
+junior|younger, or at a lower level|My brother goes to junior high school.|senior,elderly,adult
+kind|nice and helpful to others|It's kind of you to help me.|rude,mean,greedy
+kindly|kind and gentle (often for older people)|A kindly old woman gave me an apple.|rude,greedy,mean
+latest|newest; most recent|Have you seen his latest movie?|ancient,old,classic
+left-hand|on the left side|In Japan, cars drive on the left-hand side of the road.|right-hand,front,back
+likely|probably going to happen|It's likely to rain this afternoon.|impossible,unusual,lucky
+lively|full of life and energy|The market is lively in the morning.|quiet,lonely,sleepy
+local|from or in the area near you|We buy vegetables at a local shop.|foreign,international,national
+logical|making good sense; thinking step by step|That's a logical answer.|silly,crazy,strange
+loose|not tight|My tooth is loose!|tight,thick,strong
+lost|not knowing where you are|I was lost in the big city.|safe,ready,tired
+low|not high; near the ground|The cat jumped over the low wall.|high,tall,long
+mad|very angry|Mom was mad at me for being late.|glad,proud,sleepy
+magic|having a special power to do impossible things|The wizard has a magic stick.|wooden,broken,plastic
+major|very important or big|Tokyo is a major city in Asia.|small,quiet,unknown
+married|having a husband or a wife|My aunt is married and has two children.|single,young,lonely
+marvelous|wonderful; amazing|We had a marvelous holiday.|terrible,awful,boring
+mean|not kind; unkind to others|Don't be mean to your little brother.|kind,gentle,polite
+medical|about medicine and doctors|She is studying at a medical school.|military,musical,royal
+military|about soldiers and the army|He wears a military uniform.|medical,musical,royal
+missing|not in the right place, and you can't find it|One of my socks is missing.|extra,ready,open
+mobile|able to move easily from place to place|A mobile library comes to our town on Mondays.|wooden,ancient,local
+modern|new; of the present time|We live in a modern apartment.|ancient,old,classic
+musical|about music; good at music|She is very musical. She plays the piano and the violin.|medical,military,lazy
+mysterious|strange and hard to explain|A mysterious letter came with no name on it.|clear,simple,normal
+national|about a whole country|The national flag of Japan is white and red.|local,international,foreign
+native|from the place where you were born|My native language is Japanese.|foreign,second,international
+natural|from nature; not made by people|This juice has only natural sugar.|artificial,plastic,chemical
+necessary|needed; you must have it|Water is necessary for life.|unnecessary,extra,silly
+negative|thinking that bad things will happen|Don't be so negative. You can do it!|confident,brave,playful
+nervous|worried and a little scared about something|I'm nervous before my piano concert.|relaxed,confident,brave
+noisy|making a lot of noise|The classroom was noisy before the teacher came.|quiet,peaceful,empty
+normal|usual; what you expect|It's normal to feel nervous before a test.|strange,unusual,crazy
+north|toward the top of a map|Hokkaido is in the north part of Japan.|south,east,west
+official|decided by the government or the people in charge|English is an official language in Canada.|personal,private,funny
+Olympic|about the sports games that countries of the world join every four years|She won an Olympic gold medal.|local,musical,royal
+online|using the Internet|I bought a book from an online shop.|local,indoor,wooden
+opposite|on the other side; facing|He lives on the opposite side of the street.|same,similar,inner
+organized|planned and in good order|My desk is always organized.|dirty,broken,noisy
+original|first; new and not copied|This is an original idea.|common,usual,normal
+overweight|too heavy for your body|The doctor said my dog is overweight.|slim,thin,fit
+peaceful|quiet and calm, with no fighting|The village is peaceful and quiet.|noisy,violent,crowded
+perfect|with no mistakes; the best|You got a perfect score!|terrible,awful,poor
+physical|about your body|Swimming is good physical exercise.|musical,social,electric
+plastic|made of a light material, like a juice bottle|Please don't use plastic bags.|wooden,golden,silver
+playful|liking to play; full of fun|The playful puppy chased the ball.|lazy,sleepy,shy
+pleasant|nice; making you feel happy|We had a pleasant walk in the park.|unpleasant,awful,terrible
+pleased|happy about something|Mom was pleased with my test score.|upset,angry,disappointed
+pleasing|nice to see or hear|The music is pleasing to the ear.|annoying,boring,disappointing
+polite|speaking and acting in a kind and correct way|It's polite to say "thank you."|rude,mean,greedy
+political|about how a country is run by the government|He likes to read political news.|musical,medical,magic
+popular|liked by many people|Soccer is popular all over the world.|unknown,strange,lonely
+possible|able to happen or be done|Is it possible to finish by five?|impossible,illegal,crazy
+powerful|very strong; having a lot of power|The car has a powerful engine.|weak,slow,quiet
+precise|exact; correct in every small part|Please tell me the precise time.|uncertain,simple,wrong
+principal|most important; main|Rice is the principal food in Japan.|extra,small,strange
+private|for one person or one group only; not for everyone|This is a private beach. You can't swim here.|social,national,international
+professional|doing something as a job for money; very skilled|He is a professional soccer player.|junior,lazy,retired
+proper|right for the situation|Use the proper tool for the job.|wrong,silly,broken
+purple|the color you get when you mix red and blue|Grapes are purple.|yellow,green,white
+quick|taking a short time|Let's have a quick lunch.|slow,long,lazy
+raw|not cooked|Sushi often has raw fish.|boiled,fried,grilled
+recent|happening a short time ago|This is a recent photo of my family.|ancient,old,classic
+regular|happening at the same time again and again|I go to the dentist for regular checkups.|sudden,strange,special
+relaxed|calm and not worried|I feel relaxed after a hot bath.|nervous,anxious,uneasy
+remote|far away from cities and people|They live on a remote island.|local,crowded,busy
+retired|stopped working, often because you are old|My grandfather is a retired teacher.|junior,young,professional
+right-hand|on the right side|The bookstore is on the right-hand side.|left-hand,front,inner
+romantic|about love|They watched a romantic movie together.|funny,frightening,boring
+royal|about a king or a queen|The royal family lives in a palace.|poor,local,modern
+safe|not in danger; not dangerous|It's safe to swim here.|dangerous,harmful,violent
+sandy|covered with sand|We played on the sandy beach.|snowy,wet,empty
+scientific|about science|They did a scientific experiment.|musical,magic,romantic
+senior|older, or at a higher level|My sister goes to senior high school.|junior,elementary,young
+separate|not together; apart|We sleep in separate rooms.|same,whole,double
+significant|important; big enough to notice|There was a significant change in the weather.|unimportant,small,silly
+silly|not smart; funny in a foolish way|Don't be silly!|wise,smart,polite
+silver|having the shiny gray color of a spoon or a coin|She won a silver medal.|gold,golden,brown
+similar|almost the same|Your bag is similar to mine.|different,opposite,separate
+simple|easy; not difficult|The rules of the game are simple.|difficult,hard,advanced
+single|only one|I sleep in a single bed.|double,extra,whole
+singular|(in grammar) about one thing, not two or more|"Cat" is singular. "Cats" is plural.|double,whole,extra
+sleepless|without sleep|I had a sleepless night because of the storm.|lucky,rainy,empty
+sleepy|wanting to sleep|I'm sleepy. I want to go to bed.|awake,energetic,hungry
+slim|thin in a nice way|She is tall and slim.|fat,overweight,heavy
+smooth|flat and soft to touch|The baby's skin is smooth.|dirty,hard,thick
+soft|not hard; nice to touch|This pillow is soft.|hard,heavy,tight
+south|toward the bottom of a map|Okinawa is in the south of Japan.|north,east,west
+specific|exact and clear; this one and not another|Please tell me a specific day.|uncertain,average,normal
+square|having four sides that are all the same length|A chessboard is square.|thick,long,double
+straight|not bent or curved|Draw a straight line.|thick,soft,wide
+sudden|happening very quickly, with no warning|There was a sudden noise behind me.|regular,usual,slow
+suitable|right for a person, a time, or a place|This movie is suitable for children.|dangerous,harmful,impossible
+surprised|feeling something you did not expect has happened|I was surprised to see snow in April.|surprising,bored,relaxed
+surprising|making you feel that you did not expect it|The news was surprising.|surprised,boring,usual
+teenage|between 13 and 19 years old|My cousin is a teenage boy.|elderly,adult,retired
+third|coming after the second|March is the third month of the year.|first,second,final
+thirsty|wanting to drink|I'm thirsty. Can I have some water?|hungry,full,sleepy
+tidy|clean and in good order|Keep your room tidy.|dirty,noisy,crowded
+traditional|done in the same way for a long time|Kimono is traditional Japanese clothing.|modern,latest,recent
+uncertain|not sure|I'm uncertain about the answer.|certain,sure,confident
+uncomfortable|not comfortable; not relaxed|These shoes are uncomfortable.|comfortable,soft,relaxed
+underwater|under the water|We took underwater photos of the fish.|indoor,sandy,remote
+uneasy|worried; a little afraid|I felt uneasy walking alone at night.|relaxed,comfortable,proud
+unfair|not fair; not equal|It's unfair that he got more candy than me.|fair,kind,polite
+unforgettable|so special that you will always remember it|The trip to Hokkaido was unforgettable.|boring,usual,awful
+uniform|all the same; not different|The houses on this street are uniform in size.|different,separate,unusual
+unhappy|not happy; sad|The unhappy boy lost his toy.|glad,pleased,merry
+unhealthy|not good for your body|Too much fast food is unhealthy.|healthy,fit,fresh
+unimportant|not important|Don't worry about unimportant things.|important,key,major
+unknown|not known by people|The writer of this old poem is unknown.|famous,well-known,popular
+unnecessary|not needed|Turn off unnecessary lights.|necessary,important,useful
+unpleasant|not nice; making you feel bad|The smell was unpleasant.|pleasant,lovely,sweet
+unusual|not usual; strange|It's unusual to see snow in Okinawa.|usual,normal,common
+upset|unhappy and worried because something bad happened|She was upset when she lost her phone.|pleased,glad,relaxed
+used|owned by someone before; not new|He bought a used car.|new,latest,modern
+useful|helpful; good for doing something|A dictionary is useful for learning words.|unnecessary,harmful,silly
+usual|normal; happening most of the time|I got up at the usual time.|unusual,strange,special
+violent|using force to hurt people|That movie is too violent for children.|peaceful,gentle,quiet
+weak|not strong|I felt weak after I was sick.|strong,powerful,healthy
+weekly|happening once a week|We have a weekly piano lesson.|daily,single,third
+well-known|known by many people|He is a well-known writer.|unknown,lonely,private
+west|on the side where the sun goes down|We drove to the west coast.|east,north,south
+wet|covered with water; not dry|My clothes are wet from the rain.|dry,warm,clean
+whole|all of something|I ate the whole pizza by myself!|single,extra,empty
+wide|large from one side to the other|The river is very wide.|thin,short,tight
+wild|living in nature, not with people|We saw wild monkeys in the mountains.|cute,fat,lazy
+windy|with a lot of wind|It's too windy to use an umbrella.|sunny,dry,foggy
+wise|knowing a lot and making good choices|The wise old owl gave good advice.|silly,crazy,lazy
+wooden|made of wood|We sat on a wooden bench.|plastic,golden,electric
+worried|feeling that something bad might happen|Mom was worried because I came home late.|relaxed,pleased,proud
+worse|more bad|My cold is worse today than yesterday.|better,best,fine
+worst|the most bad|This is the worst day of my life!|best,better,first
+amazing|very surprising and wonderful|The magic show was amazing!|boring,awful,terrible
+honest|telling the truth|Please be honest. Did you eat my cake?|dishonest,rude,greedy
+loud|making a lot of sound|The music is too loud!|quiet,soft,peaceful
+proud|feeling happy about something good that you or someone did|I'm proud of my little sister.|angry,bored,lonely
+== MORE ==
+bright|smart; quick to learn|She is a bright student. She learns very fast.|lazy,shy,rude
+busy|full of people or cars|This is a busy street. There are many cars.|quiet,lonely,soft
+close|knowing and liking each other very much|Yuki and I are close friends.|rude,strict,strange
+cool|very good or nice to look at|Your new shoes are so cool!|old,dirty,boring
+dark|(about a color) deep and close to black|He has dark brown eyes.|light,soft,short
+fine|(about the weather) sunny and nice|It's a fine day for a picnic.|rainy,cloudy,snowy
+free|costing no money|The museum is free for children.|expensive,cheap,rich
+free|not busy; having time|Are you free this Saturday?|busy,tired,late
+full|having eaten enough|I'm full. I can't eat any more.|hungry,thirsty,tired
+good|able to do something well|My brother is good at math.|bad,lazy,shy
+hard|difficult; not easy|The test was hard, but I did my best.|easy,simple,short
+heavy|a lot of (rain, snow, or traffic)|There was heavy rain last night.|light,dry,warm
+hot|having a strong taste that burns your mouth|This curry is too hot for me.|sweet,raw,fresh
+light|(about a color) pale; not dark|She likes light blue.|dark,thick,gold
+poor|not good; low in quality|He got poor grades on the test.|excellent,great,perfect
+poor|making you feel sorry for someone|The poor dog was out in the rain all night.|lucky,happy,proud
+right|on the side opposite to left|Raise your right hand.|left,back,front
+short|not tall|My little sister is short.|tall,long,high
+sorry|feeling sad for someone else|I feel sorry for the lost puppy.|glad,lucky,proud
+strong|(about coffee or tea) with a lot of taste|Dad likes strong coffee.|weak,empty,cheap
+sweet|kind and gentle|My grandma is very sweet.|rude,strict,mean
+warm|kind and friendly|She has a warm smile.|cold,strict,rude
+clear|easy to understand|Her explanation was very clear.|difficult,confused,mysterious
+clear|(about the sky) with no clouds|The sky is clear today.|cloudy,foggy,rainy
+fresh|(about air) clean and cool|Let's open the window to get some fresh air.|dirty,hot,thick
+single|not married|My uncle is still single.|married,retired,busy
+soft|quiet; not loud|She spoke in a soft voice.|loud,noisy,strong</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- data
+const Q=[];let more=false;
+for(const l of $('data').textContent.trim().split('\n')){
+  if(l.startsWith('==')){more=true;continue}
+  const [w,d,e,ds]=l.split('|');Q.push({id:Q.length,w,d,e,ds:ds.split(','),more});
+}
+const base=Q.filter(q=>!q.more),extra=Q.filter(q=>q.more);
+function chunk(arr,n){const out=[],k=Math.ceil(arr.length/n);let i=0;for(let s=0;s<n;s++){const size=Math.floor((arr.length-i)/(n-s));out.push(arr.slice(i,i+size));i+=size}return out}
+const SETS=[...chunk(base,26).map((qs,i)=>({name:'Set '+(i+1),qs})),...chunk(extra,2).map((qs,i)=>({name:'More meanings '+(i+1),qs}))];
+// ---- storage
+const KEY='wordCheckA.v1';
+let S={sets:{},seen:{}};
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// ---- speech
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){
+  if(!synth)return;
+  voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const pref=S.voice||(voices.find(v=>/Ava.*Multilingual/i.test(v.name))||voices.find(v=>/Eric/i.test(v.name))||voices.find(v=>/en-US/i.test(v.lang))||voices[0]||{}).name;
+  $('voice').innerHTML=voices.map(v=>`<option${v.name===pref?' selected':''}>${esc(v.name)}</option>`).join('')||'<option>No English voice</option>';
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+$('voice').onchange=e=>{S.voice=e.target.value;save()};
+if(S.speed)$('speed').value=S.speed;
+$('speed').onchange=e=>{S.speed=e.target.value;save()};
+if(S.readCh===false)$('readCh').checked=false;
+$('readCh').onchange=e=>{S.readCh=e.target.checked;save()};
+function say(list){
+  if(!synth)return;synth.cancel();
+  const v=voices.find(x=>x.name===$('voice').value);
+  for(const t of list){const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=+$('speed').value;synth.speak(u)}
+}
+// ---- home
+function today(){const d=new Date();return `${d.getMonth()+1}/${d.getDate()}`}
+function renderHome(){
+  $('sets').innerHTML=SETS.map((s,i)=>{const r=S.sets[i];return `<button class="set${r?' done':''}" data-i="${i}"><b>${esc(s.name)}</b><small>${s.qs.length} questions</small>${r?`<span class="sc">${r.score} / ${r.total}</span><small>${esc(r.date)}</small>`:'<small>not yet</small>'}</button>`}).join('');
+  const checked=Object.keys(S.seen).length;
+  $('totalBadge').textContent=`${checked} / ${Q.length} checked`;
+  const miss=Q.filter(q=>S.seen[q.id]===0);
+  $('learnList').innerHTML=miss.map(q=>`<span>${esc(q.w)}</span>`).join('');
+  $('learnNote').textContent=miss.length?`${miss.length} words to learn. They leave this list when you get them right.`:(checked?'No words to learn right now. Great job!':'Finish a set to see the words to learn here.');
+  $('learnBtn').classList.toggle('hide',!miss.length);
+}
+$('sets').onclick=e=>{const b=e.target.closest('.set');if(b){const i=+b.dataset.i;start(SETS[i].qs,SETS[i].name,i)}};
+$('learnBtn').onclick=()=>{const m=Q.filter(q=>S.seen[q.id]===0);start(m.slice(0,15),'Words to learn',null)};
+function resultText(){
+  const ok=[...new Set(Q.filter(q=>S.seen[q.id]===1&&!Q.some(x=>x.w===q.w&&S.seen[x.id]===0)).map(q=>q.w))];
+  const ng=[...new Set(Q.filter(q=>S.seen[q.id]===0).map(q=>q.w))];
+  const d=new Date();
+  return {n:ok.length+ng.length,txt:[`Word Check A の結果 (${d.getMonth()+1}/${d.getDate()}・${ok.length+ng.length}語)`,...ok.map(w=>'○ '+w),...ng.map(w=>'× '+w)].join('\n')};
+}
+async function copyResults(){const r=resultText();try{await navigator.clipboard.writeText(r.txt);$('copied').textContent=`${r.n}語をコピーしました`}catch(e){$('copied').textContent='コピーできませんでした'}}
+$('copyBtn').onclick=copyResults;
+$('sendBtn').onclick=async()=>{const r=resultText();if(!r.n){$('copied').textContent='まだ結果がありません';return}
+  if(navigator.share){try{await navigator.share({title:'Word Check A',text:r.txt});$('copied').textContent='';return}catch(e){if(e&&e.name==='AbortError')return}}
+  copyResults()};
+// ---- quiz
+let run=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){for(const s of ['home','quiz','result'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function start(qs,name,setIndex){if(!qs.length)return;run={qs:shuffle(qs),name,setIndex,i:0,score:0,miss:[]};show('quiz');ask()}
+function ask(){
+  const q=run.qs[run.i];run.opts=shuffle([q.w,...q.ds]);run.done=false;
+  $('qNum').textContent=`${run.name} · ${run.i+1} / ${run.qs.length}`;
+  $('progBar').style.width=(run.i/run.qs.length*100)+'%';
+  $('def').textContent=q.d;$('def').classList.toggle('blur',$('hideText').checked);
+  $('moreTag').classList.toggle('hide',!q.more);
+  $('choices').innerHTML=run.opts.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${esc(o)}</button>`).join('');
+  $('fb').classList.add('hide');$('next').classList.add('hide');
+  speakQ();
+}
+function speakQ(){const q=run.qs[run.i];const list=[q.d];if($('readCh').checked)run.opts.forEach((o,k)=>list.push(`${'ABCD'[k]}. ${o}.`));say(list)}
+$('hear').onclick=()=>run&&speakQ();
+$('hideText').onchange=()=>$('def').classList.toggle('blur',$('hideText').checked&&!run?.done);
+$('choices').onclick=e=>{
+  const b=e.target.closest('button');if(!b||run.done)return;
+  run.done=true;const q=run.qs[run.i],pick=run.opts[+b.dataset.k],right=pick===q.w;
+  [...$('choices').children].forEach((c,k)=>{if(run.opts[k]===q.w)c.classList.add('ok');else if(c===b)c.classList.add('ng')});
+  if(right)run.score++;else run.miss.push(q);
+  S.seen[q.id]=right?1:0;save();
+  $('def').classList.remove('blur');
+  $('fbTitle').textContent=right?'Great!':`The answer is "${q.w}".`;
+  $('fbTitle').style.color=right?'var(--ok)':'var(--ng)';
+  const re=new RegExp('('+q.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');
+  $('ex').innerHTML=esc(q.e).replace(re,'<b>$1</b>');
+  $('fb').classList.remove('hide');$('next').classList.remove('hide');$('next').focus();
+  say([right?'Great!':`The answer is ${q.w}.`,q.e]);
+};
+$('next').onclick=()=>{run.i++;if(run.i<run.qs.length)ask();else finish()};
+$('quit').onclick=()=>{synth&&synth.cancel();run=null;renderHome();show('home')};
+function finish(){
+  synth&&synth.cancel();
+  if(run.setIndex!==null)S.sets[run.setIndex]={score:run.score,total:run.qs.length,date:today()};save();
+  $('rTitle').textContent=run.name;
+  $('rScore').textContent=`${run.score} / ${run.qs.length}`;
+  const p=run.score/run.qs.length;
+  $('rMsg').textContent=p===1?'Perfect! You know all of these words.':p>=.8?'Very good! Just a few words to learn.':'Good try! Let\'s learn the missed words.';
+  $('rMiss').innerHTML=run.miss.map(q=>`<li><b>${esc(q.w)}</b> — ${esc(q.d)}</li>`).join('');
+  $('retry').classList.toggle('hide',!run.miss.length);
+  $('rReset').classList.toggle('hide',run.setIndex===null);
+  show('result');say([`You got ${run.score} out of ${run.qs.length}.`]);
+}
+$('retry').onclick=()=>start(run.miss,run.name+' (again)',null);
+$('rReset').onclick=()=>{if(run.setIndex===null)return;delete S.sets[run.setIndex];for(const q of SETS[run.setIndex].qs)delete S.seen[q.id];save();run=null;renderHome();show('home')};
+// ---- reset all
+$('resetBtn').onclick=()=>{$('resetBox').classList.remove('hide');$('resetNo').focus()};
+$('resetNo').onclick=()=>$('resetBox').classList.add('hide');
+$('resetYes').onclick=async()=>{
+  S.sets={};S.seen={};save();$('resetBox').classList.add('hide');renderHome();
+};
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+$('home2').onclick=()=>{run=null;renderHome();show('home')};
+renderHome();
+}
+</script>
+</body>
+</html>
