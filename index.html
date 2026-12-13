@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word Check A: Feelings and looks</title>
-<meta name="description" content="A listening word quiz for young English learners. The child hears a simple English definition and picks the matching adjective from four choices, in short sets with spoken questions and example sentences. Covers feeling and describing words for the Eiken Grade 3 level, with a list of words still to learn. Similar to a vocabulary check or flashcard test.">
+<meta name="description" content="A listening word quiz for young English learners. The child hears a simple English definition and picks the matching adjective from four choices, or taps "I don't know", in short sets with spoken questions and example sentences. Covers feeling and describing words for the Eiken Grade 3 level, with a list of words still to learn. Similar to a vocabulary check or flashcard test.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5b3cc4">
 <link rel="icon" href="icon-192.png">
@@ -45,8 +45,8 @@ select,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
 h2{font-size:24px;margin:22px 0 10px}
 </style>
 <header><div class="wrap">
-<div><h1>Word Check A</h1><p>Feelings and looks · 411 questions in 28 sets</p></div>
-<span class="badge" id="totalBadge">0 / 411 checked</span>
+<div><h1>Word Check A</h1><p>Feelings and looks · <span id="sub"></span></p></div>
+<span class="badge" id="totalBadge"></span>
 </div></header>
 
 <main class="wrap">
@@ -90,6 +90,8 @@ h2{font-size:24px;margin:22px 0 10px}
 .ch button span{background:var(--main);color:#fff;border-radius:10px;min-width:36px;height:36px;display:grid;place-items:center;font-size:18px;flex:none}
 .ch button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
 .ch button.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 16%,var(--card))}
+.idk{grid-column:1/-1;min-height:52px!important;justify-content:center;font-size:18px!important;background:var(--card)!important;border-style:dashed!important}
+.idk.pick{border-color:var(--sun)!important;border-style:solid!important}
 .fb{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--soft)}
 .fb h3{font-size:24px}
 .fb .ex{font-size:19px;margin:8px 0 0}
@@ -552,14 +554,34 @@ for(const l of $('data').textContent.trim().split('\n')){
   if(l.startsWith('==')){more=true;continue}
   const [w,d,e,ds]=l.split('|');Q.push({id:Q.length,w,d,e,ds:ds.split(','),more});
 }
-const base=Q.filter(q=>!q.more),extra=Q.filter(q=>q.more);
-function chunk(arr,n){const out=[],k=Math.ceil(arr.length/n);let i=0;for(let s=0;s<n;s++){const size=Math.floor((arr.length-i)/(n-s));out.push(arr.slice(i,i+size));i+=size}return out}
-const SETS=[...chunk(base,26).map((qs,i)=>({name:'Set '+(i+1),qs})),...chunk(extra,2).map((qs,i)=>({name:'More meanings '+(i+1),qs}))];
+// Sets 1-4: the first 56 words, already done on 12/13. Sets 5+: the rest in a fixed random order.
+const DONE_N=56,DONE_SETS=4;
+const SETS=[];
+for(let s=0;s<DONE_SETS;s++)SETS.push({name:'Set '+(s+1),qs:Q.slice(s*14,s*14+14)});
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+const R=rng(20261213),rest=Q.slice(DONE_N);
+for(let i=rest.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+const NR=Math.round(rest.length/15),RS=[];
+for(let s=0;s<NR;s++)RS.push([]);
+const cap=s=>Math.floor(rest.length/NR)+(s<rest.length%NR?1:0);
+let si=0;for(const q of rest){let k=0;while(k<NR&&(RS[(si+k)%NR].length>=cap((si+k)%NR)||RS[(si+k)%NR].some(x=>x.w===q.w)))k++;RS[(si+k)%NR].push(q);si=(si+1)%NR}
+RS.forEach((qs,i)=>SETS.push({name:'Set '+(DONE_SETS+i+1),qs}));
+$('sub').textContent=`${Q.length} questions in ${SETS.length} sets`;
+// results reported on 12/13 (Sets 1-4)
+const PRESEED={date:'12/13',x:['all right','blank','boring','due','excited','expensive','foreign','elementary']};
 // ---- storage
 const KEY='wordCheckA.v1';
 let S={sets:{},seen:{}};
 try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(S.v!==2){
+  // sets 5+ changed in v2: keep the scores of sets 1-4, keep every answer (they are stored per question)
+  const keep={};for(let i=0;i<DONE_SETS;i++)if(S.sets&&S.sets[i])keep[i]=S.sets[i];
+  S.sets=keep;S.v=2;
+  for(let i=0;i<DONE_N;i++){const q=Q[i];if(S.seen[q.id]===undefined)S.seen[q.id]=PRESEED.x.includes(q.w)?0:1}
+  for(let s=0;s<DONE_SETS;s++)if(!S.sets[s]){const qs=SETS[s].qs;S.sets[s]={score:qs.filter(q=>S.seen[q.id]===1).length,total:qs.length,date:PRESEED.date}}
+  save();
+}
 // ---- speech
 const synth=window.speechSynthesis;let voices=[];
 function loadVoices(){
@@ -613,8 +635,8 @@ function ask(){
   $('qNum').textContent=`${run.name} · ${run.i+1} / ${run.qs.length}`;
   $('progBar').style.width=(run.i/run.qs.length*100)+'%';
   $('def').textContent=q.d;$('def').classList.toggle('blur',$('hideText').checked);
-  $('moreTag').classList.toggle('hide',!q.more);
-  $('choices').innerHTML=run.opts.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${esc(o)}</button>`).join('');
+  $('moreTag').classList.add('hide');
+  $('choices').innerHTML=run.opts.map((o,k)=>`<button data-k="${k}"><span>${'ABCD'[k]}</span>${esc(o)}</button>`).join('')+'<button class="idk" data-k="idk">I don\'t know</button>';
   $('fb').classList.add('hide');$('next').classList.add('hide');
   speakQ();
 }
@@ -623,17 +645,17 @@ $('hear').onclick=()=>run&&speakQ();
 $('hideText').onchange=()=>$('def').classList.toggle('blur',$('hideText').checked&&!run?.done);
 $('choices').onclick=e=>{
   const b=e.target.closest('button');if(!b||run.done)return;
-  run.done=true;const q=run.qs[run.i],pick=run.opts[+b.dataset.k],right=pick===q.w;
-  [...$('choices').children].forEach((c,k)=>{if(run.opts[k]===q.w)c.classList.add('ok');else if(c===b)c.classList.add('ng')});
+  run.done=true;const q=run.qs[run.i],idk=b.dataset.k==='idk',pick=idk?null:run.opts[+b.dataset.k],right=pick===q.w;
+  [...$('choices').children].forEach((c,k)=>{if(run.opts[k]===q.w)c.classList.add('ok');else if(c===b)c.classList.add(idk?'pick':'ng')});
   if(right)run.score++;else run.miss.push(q);
   S.seen[q.id]=right?1:0;save();
   $('def').classList.remove('blur');
-  $('fbTitle').textContent=right?'Great!':`The answer is "${q.w}".`;
+  $('fbTitle').textContent=right?'Great!':idk?`It's "${q.w}". Let's learn it!`:`The answer is "${q.w}".`;
   $('fbTitle').style.color=right?'var(--ok)':'var(--ng)';
-  const re=new RegExp('('+q.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');
+  const re=new RegExp('\\b('+q.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*)','i');
   $('ex').innerHTML=esc(q.e).replace(re,'<b>$1</b>');
   $('fb').classList.remove('hide');$('next').classList.remove('hide');$('next').focus();
-  say([right?'Great!':`The answer is ${q.w}.`,q.e]);
+  say([right?'Great!':idk?`It's ${q.w}. Let's learn it!`:`The answer is ${q.w}.`,q.e]);
 };
 $('next').onclick=()=>{run.i++;if(run.i<run.qs.length)ask();else finish()};
 $('quit').onclick=()=>{synth&&synth.cancel();run=null;renderHome();show('home')};
